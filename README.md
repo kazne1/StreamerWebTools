@@ -2,6 +2,7 @@
 
 動画配信やイベントでサクッと使える、モダンでシンプルなWebツール集です。
 すべてブラウザ上だけで完結（サーバー不要）するため、インストール不要で利用できます。
+# [StreamerWebTools を開く](https://kazne1.github.io/StreamerWebTools/)
 
 ## 公開中のツール一覧
 
