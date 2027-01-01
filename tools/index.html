@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamerWebTools - 配信者向けWebツール集</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --border-color: rgba(148, 163, 184, 0.16);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.14) 0px, transparent 50%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card.active-tool:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 20px 35px -10px rgba(14, 165, 233, 0.25);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <div class="w-full max-w-5xl mx-auto px-5 py-12 sm:py-16 flex-1">
+    <!-- ヘッダー -->
+    <header class="text-center mb-12 sm:mb-16">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-300 text-xs font-semibold tracking-wider mb-4">
+        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+        NO SERVER / BROWSER ONLY
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+        Streamer<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">WebTools</span>
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed">
+        動画配信やイベントでサクッと使える、モダンでシンプルなWebツール集です。<br class="hidden sm:inline">
+        すべてブラウザ上だけで完結するため、インストール不要・URL共有ですぐに使えます。
+      </p>
+    </header>
+
+    <!-- ツール一覧グリッド -->
+    <main class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- 1. ルーレット（公開中） -->
+      <a href="./tools/roulette/" class="glass-card active-tool rounded-2xl p-6 flex flex-col group">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/30 flex items-center justify-center text-2xl">
+            🎯
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            公開中
+          </span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-100 group-hover:text-sky-300 transition-colors">
+          Modern Roulette
+        </h2>
+        <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed flex-1">
+          背景透過・カラーピッカー・重み付け確率・効果音・花火アニメーションに対応した配信向けルーレット。
+        </p>
+        <div class="mt-5 flex items-center gap-1.5 text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
+          ツールを開く
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 2. グループ分け（準備中） -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col opacity-60">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/70 flex items-center justify-center text-2xl">
+            👥
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+            準備中
+          </span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-200">
+          グループ分け
+        </h2>
+        <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed flex-1">
+          参加者をランダムにチーム・グループへ振り分けるツール。コラボ配信やカスタムマッチに。
+        </p>
+      </div>
+
+      <!-- 3. あみだくじ（準備中） -->
+      <div class="glass-card rounded-2xl p-6 flex flex-col opacity-60">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/70 flex items-center justify-center text-2xl">
+            🪜
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+            準備中
+          </span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-200">
+          あみだくじ
+        </h2>
+        <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed flex-1">
+          結果の発表を盛り上げるアニメーション付きあみだくじ。順番決めや抽選企画に。
+        </p>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- フッター -->
+  <footer class="py-6 text-center text-xs text-slate-500 border-t border-slate-800/60">
+    <p>&copy; 2027 StreamerWebTools</p>
+  </footer>
+
+</body>
+</html>
