@@ -163,11 +163,21 @@
     }
   </style>
 </head>
-<body class="flex items-start justify-center p-4 sm:p-6 lg:pt-10 lg:pb-8">
+<body class="flex flex-col items-center p-2 sm:p-3 gap-3 sm:gap-3">
 
   <!-- 花火・紙吹雪アニメーション用キャンバス -->
   <canvas id="confettiCanvas"></canvas>
-
+<!-- 最上部：タイトル欄（ホーム戻るボタン + ロゴ） -->
+  <header class="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-2 w-full max-w-6xl shadow-xl relative z-10">
+    <div class="flex items-center gap-2">
+      <a href="../../index.html" title="メニューページに戻る" class="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-slate-300 hover:text-white transition-colors shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+        </svg>
+      </a>
+      <span class="text-base font-black tracking-tight text-white">Modern<span class="text-sky-400">Roulette</span></span>
+    </div>
+  </header>
   <div class="w-full max-w-6xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8 lg:gap-12 relative z-10">
 
     <!-- 左側：ルーレット表示エリア（合計高さ: 440 + 28 + 56 + 20 + 116 = 660px） -->
@@ -981,3 +991,4 @@
   </script>
 </body>
 </html>
+
