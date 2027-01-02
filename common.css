@@ -306,16 +306,15 @@ body.light-mode .swt-swatch.active {
   border-color: var(--accent);
 }
 
-
-/* 小さい画面（OBS 800x600 / スマホ）用のミニマル表示 */
+/* 小さい画面（OBS 800x600 / スマホ）用の視認性＆ミニマル表示 */
 @media (max-width: 1023px) {
-  /* タイトル欄：背景を透明・枠線を非表示にしてボタンを浮かせている感じに */
-  header.glass-panel {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
+  /* モーダル表示するコントロールパネル＆中央リザルトは不透明にする */
+  #controlPanel.glass-panel,
+  #resultDisplay.glass-panel {
+    background: #0f172a;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
-}
 
   body.light-mode #controlPanel.glass-panel,
   body.light-mode #resultDisplay.glass-panel {
