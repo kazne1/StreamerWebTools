@@ -1,0 +1,352 @@
+/* ============================================
+   StreamerWebTools - 共通スタイルシート (common.css)
+   ============================================ */
+
+:root {
+  --bg-color: #0b1120;
+  --panel-bg: rgba(15, 23, 42, 0.58);
+  --card-bg: rgba(15, 23, 42, 0.52);
+  --border-color: rgba(148, 163, 184, 0.22);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #00bfff;
+}
+
+/* ライトモード：固定背景色とUI配色 */
+body.light-mode {
+  --bg-color: #f1f5f9;
+  --panel-bg: rgba(255, 255, 255, 0.58);
+  --card-bg: rgba(255, 255, 255, 0.52);
+  --border-color: rgba(15, 23, 42, 0.14);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  background-color: var(--bg-color);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.14) 0px, transparent 50%);
+  color: var(--text-main);
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 配信用：OBS 背景透過モード */
+body.transparent-mode {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* OBSで透過時に真っ黒になりやすい影とブラーを透過モード中のみ無効化 */
+body.transparent-mode .glass-panel,
+body.transparent-mode .glass-card {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 共通グラスモフィズム（常に背景の影響を受ける半透明） */
+.glass-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ライトモード時の主要テキスト調整 */
+body.light-mode .text-white,
+body.light-mode .text-slate-100,
+body.light-mode .text-slate-200 {
+  color: var(--text-main);
+}
+
+body.light-mode .text-slate-300,
+body.light-mode .text-slate-400 {
+  color: var(--text-muted);
+}
+
+/* 共通グラデーションボタン */
+.btn-gradient {
+  background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+  box-shadow: 0 6px 18px -4px rgba(14, 165, 233, 0.45);
+}
+.btn-gradient:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.btn-gradient:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* スクロールバー装飾 */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+/* トースト通知 */
+#toast {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* 花火・紙吹雪オーバーレイキャンバス */
+#confettiCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* ヘッダー自動配置コントロール群 */
+.swt-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.swt-ctrl-btn,
+.swt-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.swt-ctrl-btn {
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.swt-theme-btn {
+  width: 32px;
+  color: #fde047;
+}
+
+body.light-mode .swt-theme-btn {
+  color: #4f46e5;
+}
+
+.swt-ctrl-btn:hover,
+.swt-theme-btn:hover {
+  border-color: var(--accent);
+}
+
+.swt-ctrl-btn.active {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
+
+/* カラーパレット（アクセントカラー選択） */
+.swt-palette-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.swt-palette-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.swt-palette-btn:hover {
+  border-color: var(--accent);
+}
+
+.swt-palette-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.swt-palette-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 212px;
+  padding: 10px;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+body.light-mode .swt-palette-popover {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+}
+
+.swt-palette-popover.hidden {
+  display: none;
+}
+
+.swt-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.swt-swatch {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.5rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.swt-swatch:hover {
+  transform: scale(1.1);
+}
+
+.swt-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+body.light-mode .swt-swatch.active {
+  border-color: #0f172a;
+}
+
+.swt-hex-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-color);
+}
+
+.swt-hex-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.swt-hex-input {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border-color);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-main);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.swt-hex-input:focus {
+  border-color: var(--accent);
+}
+
+/* 小さい画面（OBS 800x600 / スマホ）用の視認性＆ミニマル表示 */
+@media (max-width: 1023px) {
+  /* モーダル表示するコントロールパネル＆中央リザルトは不透明にする */
+  #controlPanel.glass-panel,
+  #resultDisplay.glass-panel {
+    background: #0f172a;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  body.light-mode #controlPanel.glass-panel,
+  body.light-mode #resultDisplay.glass-panel {
+    background: #ffffff;
+  }
+
+  /* タイトル欄：背景を透明・枠線（グリッド線）とブラーを非表示にしてボタンを浮かせている感じに */
+  header.glass-panel {
+    background: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  /* タイトル欄内のボタン・ホームリンク・パレットボタンは不透明にする */
+  header a,
+  header .swt-ctrl-btn,
+  header .swt-theme-btn,
+  header .swt-palette-btn {
+    background: #1e293b;
+    border-color: #334155;
+  }
+
+  body.light-mode header a,
+  body.light-mode header .swt-ctrl-btn,
+  body.light-mode header .swt-theme-btn,
+  body.light-mode header .swt-palette-btn {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  /* アクティブ状態のボタンも不透明に維持 */
+  header .swt-ctrl-btn.active {
+    background: #0f172a;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  body.light-mode header .swt-ctrl-btn.active {
+    background: #e0f2fe;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
