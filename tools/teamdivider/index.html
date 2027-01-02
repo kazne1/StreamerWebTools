@@ -108,6 +108,11 @@
       opacity: 0.45;
     }
 
+    /* 透過モード：メンバーチップも統一ルールに合わせて半透明化 */
+    body.transparent-mode .member-chip:not(.is-leader) {
+      background-color: var(--card-bg-transparent);
+    }
+
     /* 待機枠インライン編集ブロック */
     .inline-editor-chip {
       border: 1px solid var(--accent);
