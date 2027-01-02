@@ -59,7 +59,6 @@
     }
 
     /* アクセント連動バッジ・枠線 */
-    /* アクセント連動バッジ・枠線・ボタン */
     .accent-badge {
       color: var(--accent);
       background: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -74,19 +73,6 @@
       border-width: 3px;
       border-color: var(--accent);
     }
-
-   .btn-accent {
-      background-color: var(--accent);
-      color: #ffffff !important;
-      box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--accent) 55%, transparent);
-    }
-    .btn-accent:hover:not(:disabled) {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-    .btn-accent:active:not(:disabled) {
-      transform: translateY(1px);
-    }
   </style>
 </head>
 <body class="flex flex-col items-center p-1.5 sm:p-2 gap-1.5 sm:gap-2">
@@ -99,10 +85,10 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
         </svg>
       </a>
-      <span class="text-base font-black tracking-tight">Modern<span class="text-sky-400">Roulette</span></span>
+      <span class="text-base font-black tracking-tight">Modern<span class="accent-text">Roulette</span></span>
     </div>
 
-    <!-- 右側アクション領域（common.js がここに 音声/背景色/透過/テーマ を自動追加） -->
+    <!-- 右側アクション領域（common.js がここに 音声/アクセント/透過/テーマ を自動追加） -->
     <div class="swt-header-actions">
       <!-- 800x600(OBS)・スマホ時のみ表示するコントロールパネル開閉ボタン -->
       <button id="openPanelBtn" type="button" class="swt-ctrl-btn lg:hidden" aria-controls="controlPanel" aria-expanded="false" title="設定・履歴パネルを開く">

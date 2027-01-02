@@ -484,11 +484,11 @@
 
   copyUrlBtn.addEventListener('click', () => {
     const encoded = btoa(unescape(encodeURIComponent(itemsInput.value)));
-    const bg = SWT.theme.getBgColor();
+    const accent = SWT.theme.getAccentColor();
     const w = weightEnabledToggle.checked ? '1' : '0';
     const sound = SWT.sound.isEnabled() ? '1' : '0';
     const transparent = SWT.theme.isTransparent() ? '&transparent=1' : '';
-    const url = `${window.location.origin}${window.location.pathname}?items=${encodeURIComponent(encoded)}&bg=${encodeURIComponent(bg)}&w=${w}&sound=${sound}${transparent}`;
+    const url = `${window.location.origin}${window.location.pathname}?items=${encodeURIComponent(encoded)}&accent=${encodeURIComponent(accent)}&w=${w}&sound=${sound}${transparent}`;
     copyText(url, '設定URLをクリップボードにコピーしました！');
   });
 

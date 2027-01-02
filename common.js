@@ -227,7 +227,7 @@ window.SWT = (() => {
   const ACCENT_STORAGE_KEY = 'swt-accent-color';
   const SOUND_STORAGE_KEY = 'swt-sound-enabled';
 
-  const DEFAULT_ACCENT = '#38bdf8';
+  const DEFAULT_ACCENT = '#00bfff';
   const ACCENT_PRESETS = [
     '#00bfff', // DeepSkyBlue
     '#6366f1', // Indigo
@@ -383,7 +383,7 @@ window.SWT = (() => {
     hexInput.type = 'text';
     hexInput.className = 'swt-hex-input';
     hexInput.maxLength = 7;
-    hexInput.placeholder = '#38bdf8';
+    hexInput.placeholder = '#00bfff';
     hexInput.value = currentAccent;
     hexInput.addEventListener('input', (e) => {
       const val = e.target.value.trim();
