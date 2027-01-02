@@ -26,8 +26,8 @@ body.light-mode {
   --text-muted: #475569;
 
   /* 透過モード用（ライト時・半透明） */
-  --panel-bg-transparent: rgba(255, 255, 255, 0.62);
-  --card-bg-transparent: rgba(248, 250, 252, 0.58);
+  --panel-bg-transparent: rgba(255, 255, 255, 0.38);
+  --card-bg-transparent: rgba(248, 250, 252, 0.34);
 }
 
 * {

@@ -35,7 +35,7 @@
   let animMode = 'all';  // 'sequential' | 'all'
   let isAnimating = false;
   let nextId = 1;
-  let draggedMemberId = null;
+  let dragState = null;
 
   const TEAM_COLORS = [
     { border: 'rgba(0, 191, 255, 0.5)',   badge: 'bg-sky-500/20 text-sky-400 border-sky-400/35', dot: '#00bfff' },
@@ -274,12 +274,87 @@
     editor.focus();
   }
 
+  // --- Pointer Events によるカスタムドラッグ（OBS対話モード・スマホ対応） ---
+  function startPointerDrag(e, member, sourceEl) {
+    const rect = sourceEl.getBoundingClientRect();
+
+    // ドラッグ中も色・透明度を変更しないゴースト要素を生成
+    const ghost = sourceEl.cloneNode(true);
+    ghost.classList.add('flying-chip');
+    ghost.style.left = `${rect.left}px`;
+    ghost.style.top = `${rect.top}px`;
+    ghost.style.width = `${rect.width}px`;
+    document.body.appendChild(ghost);
+
+    dragState = {
+      memberId: member.id,
+      ghost,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      currentZoneEl: null
+    };
+
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerUp);
+  }
+
+  function onPointerMove(e) {
+    if (!dragState) return;
+
+    dragState.ghost.style.left = `${e.clientX - dragState.offsetX}px`;
+    dragState.ghost.style.top = `${e.clientY - dragState.offsetY}px`;
+
+    const elUnderPointer = document.elementFromPoint(e.clientX, e.clientY);
+    const zoneEl = elUnderPointer ? elUnderPointer.closest('.drop-zone') : null;
+
+    if (dragState.currentZoneEl !== zoneEl) {
+      if (dragState.currentZoneEl) {
+        dragState.currentZoneEl.classList.remove('drag-over');
+      }
+      if (zoneEl) {
+        zoneEl.classList.add('drag-over');
+      }
+      dragState.currentZoneEl = zoneEl;
+    }
+  }
+
+  function onPointerUp() {
+    if (!dragState) return;
+
+    const { memberId, ghost, currentZoneEl } = dragState;
+
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+    document.removeEventListener('pointercancel', onPointerUp);
+
+    ghost.remove();
+    document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+    dragState = null;
+
+    if (currentZoneEl) {
+      const zoneAttr = currentZoneEl.dataset.zone;
+      const targetZone = zoneAttr === 'pool'
+        ? null
+        : zoneAttr === 'overflow'
+          ? 'overflow'
+          : Number(zoneAttr);
+
+      const m = members.find(x => x.id === memberId);
+      if (m && m.groupIndex !== targetZone) {
+        m.groupIndex = targetZone;
+        SWT.sound.init();
+        SWT.sound.play('switch');
+        renderAll();
+      }
+    }
+  }
+
   // --- チップ生成 ---
   function createChipElement(member) {
     const el = document.createElement('div');
     el.className = `member-chip flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-bold cursor-grab active:cursor-grabbing ${member.isLeader ? 'is-leader' : ''}`;
     el.dataset.memberId = String(member.id);
-    el.draggable = true;
     el.addEventListener('click', (e) => e.stopPropagation());
 
     const leaderBtn = document.createElement('button');
@@ -310,45 +385,14 @@
     el.appendChild(nameSpan);
     el.appendChild(delBtn);
 
-    el.addEventListener('dragstart', (e) => {
-      if (isAnimating) {
-        e.preventDefault();
-        return;
-      }
-      draggedMemberId = member.id;
-      el.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', String(member.id));
-    });
-    el.addEventListener('dragend', () => {
-      el.classList.remove('dragging');
-      draggedMemberId = null;
-      document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+    el.addEventListener('pointerdown', (e) => {
+      if (isAnimating) return;
+      if (e.button !== 0 || e.target.closest('button')) return;
+      e.preventDefault();
+      startPointerDrag(e, member, el);
     });
 
     return el;
-  }
-
-  function attachDropZone(el, targetZone) {
-    el.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      el.classList.add('drag-over');
-    });
-    el.addEventListener('dragleave', () => {
-      el.classList.remove('drag-over');
-    });
-    el.addEventListener('drop', (e) => {
-      e.preventDefault();
-      el.classList.remove('drag-over');
-      if (isAnimating || draggedMemberId === null) return;
-      const m = members.find(x => x.id === draggedMemberId);
-      if (!m) return;
-      m.groupIndex = targetZone === 'pool' ? null : targetZone;
-      SWT.sound.init();
-      SWT.sound.play('switch');
-      renderAll();
-    });
   }
 
   // --- 全体描画 ---
@@ -417,9 +461,8 @@
       header.appendChild(countBadge);
 
       const listZone = document.createElement('div');
-      listZone.className = 'drop-zone flex-1 flex flex-col gap-1.5 bg-slate-500/10 border border-dashed border-slate-500/30 rounded-xl p-2 transition-colors';
+      listZone.className = 'drop-zone flex-1 flex flex-col gap-1.5 bg-slate-500/10 border border-slate-500/30 rounded-xl p-2 transition-colors';
       listZone.dataset.zone = String(idx);
-      attachDropZone(listZone, idx);
 
       gMembers.forEach(m => {
         listZone.appendChild(createChipElement(m));
@@ -447,9 +490,8 @@
       `;
 
       const listZone = document.createElement('div');
-      listZone.className = 'drop-zone flex-1 flex flex-col gap-1.5 bg-slate-500/10 border border-dashed border-slate-500/30 rounded-xl p-2 transition-colors';
+      listZone.className = 'drop-zone flex-1 flex flex-col gap-1.5 bg-slate-500/10 border border-slate-500/30 rounded-xl p-2 transition-colors';
       listZone.dataset.zone = 'overflow';
-      attachDropZone(listZone, 'overflow');
 
       overflowMembers.forEach(m => {
         listZone.appendChild(createChipElement(m));
@@ -666,8 +708,6 @@
       .then(() => showToast('グループ分け結果をコピーしました！'))
       .catch(() => showToast('コピーに失敗しました', true));
   });
-
-  attachDropZone(poolZone, 'pool');
 
   // 初期サンプルメンバー
   addMembersFromText('Alice\nBob\nCharlie\nDave\nEve\nFrank\nGrace\nHeidi\nJon\nKazne');
