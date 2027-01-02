@@ -75,7 +75,7 @@
     }
   </style>
 </head>
-<body class="flex flex-col items-center p-1.5 sm:p-2 gap-1.5 sm:gap-2">
+<body class="flex flex-col items-center p-1.5 sm:p-2 pb-3 sm:pb-4 lg:pb-2 gap-1.5 sm:gap-2 h-[100dvh] lg:h-auto overflow-hidden lg:overflow-visible">
 
   <!-- 最上部：タイトル欄（ホーム戻るボタン + ロゴ + 操作ボタン群） -->
   <header class="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-2 w-full max-w-6xl relative z-20 shrink-0">
@@ -106,9 +106,10 @@
   <div class="w-full max-w-6xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-2 lg:gap-12 flex-1">
 
     <!-- 左側：ルーレット表示エリア -->
-    <main class="flex flex-col items-center justify-start w-full lg:w-[480px] shrink-0">
-      <!-- OBS・スマホ時は余白を詰めて画面いっぱいにフィット -->
-      <div class="relative w-[min(88vw,calc(100vh-118px),460px)] h-[min(88vw,calc(100vh-118px),460px)] lg:w-[460px] lg:h-[460px] flex items-center justify-center shrink-0">
+    <!-- 左側：ルーレット表示エリア -->
+    <main class="flex flex-col items-center justify-center w-full lg:w-[480px] flex-1 lg:flex-none min-h-0 shrink-0 gap-2 sm:gap-3 lg:gap-0">
+      <!-- 小さい画面：上限(460px)を撤廃し、ヘッダー＋ボタン分を除いた領域いっぱいにフィット -->
+      <div class="relative w-[min(90vw,calc(100dvh-156px))] h-[min(90vw,calc(100dvh-156px))] lg:w-[460px] lg:h-[460px] flex items-center justify-center shrink-0">
         <!-- 針（ポインター） -->
         <div id="pointer" class="pointer"></div>
         <!-- ルーレット本体 -->
@@ -122,9 +123,9 @@
         </div>
       </div>
 
-      <!-- スタートボタン（アクセントカラー連動） -->
-      <div class="mt-2.5 lg:mt-5 h-[50px] lg:h-[56px] flex items-center justify-center shrink-0">
-        <button id="spinBtn" class="btn-accent text-white font-extrabold text-lg sm:text-xl tracking-widest px-14 py-2.5 lg:py-3 rounded-full transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:transform-none">
+      <!-- スタートボタン（小さい画面では画面サイズに比例して伸縮） -->
+      <div class="mt-0 lg:mt-5 w-full flex items-center justify-center shrink-0">
+        <button id="spinBtn" class="btn-accent text-white font-extrabold tracking-widest rounded-full transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:transform-none text-[clamp(0.95rem,3.5vw,1.35rem)] lg:text-xl px-[clamp(2rem,12vw,3.5rem)] py-[clamp(0.5rem,1.6vh,0.75rem)] lg:px-14 lg:py-3">
           START
         </button>
       </div>
