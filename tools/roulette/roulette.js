@@ -3,6 +3,7 @@
   const canvas = document.getElementById('rouletteCanvas');
   const ctx = canvas.getContext('2d');
   const pointerEl = document.getElementById('pointer');
+  
 
   // パネル開閉要素（OBS・スマホ用）
   const controlPanel = document.getElementById('controlPanel');
@@ -26,15 +27,16 @@
   const shuffleBtn = document.getElementById('shuffleBtn');
   const copyUrlBtn = document.getElementById('copyUrlBtn');
   const removeWinnerToggle = document.getElementById('removeWinnerToggle');
+  const undoRemoveBtn = document.getElementById('undoRemoveBtn');
 
   // 結果・バッジ・履歴要素
-  const resultDisplay = document.getElementById('resultDisplay');
-  const resultText = document.getElementById('resultText');
-  const resultProb = document.getElementById('resultProb');
+  //const resultDisplay = document.getElementById('resultDisplay');
+  //const resultText = document.getElementById('resultText');
+  //const resultProb = document.getElementById('resultProb');
   const resultDisplayDesktop = document.getElementById('resultDisplayDesktop');
   const resultTextDesktop = document.getElementById('resultTextDesktop');
   const resultProbDesktop = document.getElementById('resultProbDesktop');
-  const totalWeightBadge = document.getElementById('totalWeightBadge');
+  //const totalWeightBadge = document.getElementById('totalWeightBadge');
   const itemCountEl = document.getElementById('itemCount');
   const historyCountBadge = document.getElementById('historyCountBadge');
   const historyTotalLabel = document.getElementById('historyTotalLabel');
@@ -54,14 +56,17 @@
   // 状態管理
   let items = [];
   let history = [];
+  let removedHistory = []; // 除外した項目の復元用スタック { raw, index }
   let totalWeight = 0;
   let currentAngle = 0;
   let isSpinning = false;
   let lastTickIndex = -1;
   let toastTimer = null;
+  
 
   // --- コントロールパネル開閉（OBS 800x600 / スマホ対応） ---
   function setPanelOpen(isOpen) {
+    if (!controlPanel || !panelBackdrop || !openPanelBtn) return;
     if (isOpen) {
       controlPanel.classList.remove('hidden');
       controlPanel.classList.add('flex');
@@ -74,21 +79,24 @@
     openPanelBtn.setAttribute('aria-expanded', String(isOpen));
   }
 
-  openPanelBtn.addEventListener('click', () => {
-    const isCurrentlyOpen = !controlPanel.classList.contains('hidden') && window.innerWidth < 1024;
-    setPanelOpen(!isCurrentlyOpen);
-  });
-  closePanelBtn.addEventListener('click', () => setPanelOpen(false));
-  panelBackdrop.addEventListener('click', () => setPanelOpen(false));
+  if (openPanelBtn) {
+    openPanelBtn.addEventListener('click', () => {
+      const isCurrentlyOpen = !controlPanel.classList.contains('hidden') && window.innerWidth < 1024;
+      setPanelOpen(!isCurrentlyOpen);
+    });
+  }
+  if (closePanelBtn) closePanelBtn.addEventListener('click', () => setPanelOpen(false));
+  if (panelBackdrop) panelBackdrop.addEventListener('click', () => setPanelOpen(false));
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth >= 1024) {
+    if (window.innerWidth >= 1024 && panelBackdrop && openPanelBtn) {
       panelBackdrop.classList.add('hidden');
       openPanelBtn.setAttribute('aria-expanded', 'false');
     }
   });
 
   function showToast(message) {
+    if (!toast) return;
     toast.textContent = message;
     toast.classList.remove('hidden');
     if (toastTimer) clearTimeout(toastTimer);
@@ -132,6 +140,13 @@
     renderHistory();
   }
 
+  function updateUndoRemoveUI() {
+    if (!undoRemoveBtn) return;
+    const isEnabled = removeWinnerToggle.checked;
+    undoRemoveBtn.classList.toggle('hidden', !isEnabled);
+    undoRemoveBtn.disabled = removedHistory.length === 0;
+  }
+
   function renderHistory() {
     const count = history.length;
     historyCountBadge.textContent = String(count);
@@ -164,6 +179,7 @@
   }
 
   function triggerPointerTick() {
+    if (!pointerEl) return;
     pointerEl.classList.remove('tick');
     void pointerEl.offsetWidth;
     pointerEl.classList.add('tick');
@@ -213,15 +229,15 @@
     itemCountEl.textContent = `${items.length}件`;
 
     if (useWeight) {
-      totalWeightBadge.classList.remove('invisible');
+      totalWeightBadge.classList.remove('hidden');
       const formattedTotal = Number.isInteger(totalWeight) ? totalWeight : totalWeight.toFixed(1);
       totalWeightBadge.textContent = `合計重み: ${formattedTotal}`;
       itemsLabel.innerHTML = '項目リスト（<code class="accent-text bg-slate-500/15 px-1 rounded">項目名:数値</code> で重み付け）';
-      weightHint.classList.remove('invisible');
+      if (weightHint) weightHint.classList.remove('hidden');
     } else {
-      totalWeightBadge.classList.add('invisible');
+      totalWeightBadge.classList.add('hidden');
       itemsLabel.textContent = '項目リスト（1行に1項目）';
-      weightHint.classList.add('invisible');
+      if (weightHint) weightHint.classList.add('hidden');
     }
   }
 
@@ -238,13 +254,15 @@
         console.warn('URLパラメータの復元に失敗しました');
       }
     }
-    if (w === '0') {
+    if (w === '1') {
+      weightEnabledToggle.checked = true;
+    } else if (w === '0') {
       weightEnabledToggle.checked = false;
     }
   }
 
   function getIndexAtPointer(angle) {
-    if (items.length === 0 || totalWeight === 0) return -1;
+    if (items.length === 0 || totalWeight <= 0) return -1;
     const twoPi = Math.PI * 2;
     const normalizedAngle = ((angle % twoPi) + twoPi) % twoPi;
     const pointerAngle = (twoPi - normalizedAngle) % twoPi;
@@ -269,7 +287,7 @@
 
     ctx.clearRect(0, 0, width, height);
 
-    if (items.length === 0) {
+    if (items.length === 0 || totalWeight <= 0) {
       ctx.beginPath();
       ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
       ctx.fillStyle = '#1e293b';
@@ -341,17 +359,15 @@
   }
 
   function hideResult() {
-    [resultDisplay, resultDisplayDesktop].forEach((el) => {
-      if (!el) return;
-      el.classList.add('invisible', 'opacity-0');
-      el.classList.remove('animate-pop-in');
-    });
+    if (!resultDisplay) return;
+    resultDisplay.classList.add('invisible', 'opacity-0');
+    resultDisplay.classList.remove('animate-pop-in');
   }
 
   function spin() {
     if (isSpinning || items.length < 2) return;
 
-    SWT.sound.init();
+    if (window.SWT?.sound) SWT.sound.init();
     isSpinning = true;
     spinBtn.disabled = true;
     hideResult();
@@ -375,7 +391,7 @@
       const currentIndex = getIndexAtPointer(currentAngle);
       if (currentIndex !== lastTickIndex && currentIndex !== -1) {
         lastTickIndex = currentIndex;
-        SWT.sound.play('tick');
+        if (window.SWT?.sound) SWT.sound.play('tick');
         triggerPointerTick();
       }
 
@@ -402,24 +418,28 @@
       ? `当選確率: ${prob}% (重み: ${winner.weight})`
       : `当選確率: ${prob}%`;
 
-    [resultText, resultTextDesktop].forEach((el) => { if (el) el.textContent = winner.label; });
-    [resultProb, resultProbDesktop].forEach((el) => { if (el) el.textContent = probLabel; });
+    if (resultText) resultText.textContent = winner.label;
+    if (resultProb) resultProb.textContent = probLabel;
 
-    [resultDisplay, resultDisplayDesktop].forEach((el) => {
-      if (!el) return;
-      el.classList.remove('invisible', 'opacity-0');
-      void el.offsetWidth;
-      el.classList.add('animate-pop-in');
-    });
+    if (resultDisplay) {
+      resultDisplay.classList.remove('invisible', 'opacity-0');
+      void resultDisplay.offsetWidth;
+      resultDisplay.classList.add('animate-pop-in');
+    }
 
     addHistoryEntry(winner, prob, useWeight);
 
-    SWT.sound.play('win');
-    SWT.effects.fireworks();
+    if (window.SWT?.sound) SWT.sound.play('win');
+    if (window.SWT?.effects) SWT.effects.fireworks();
 
     if (removeWinnerToggle.checked) {
       setTimeout(() => {
-        items.splice(winningIndex, 1);
+        if (isSpinning) return;
+        const [removedItem] = items.splice(winningIndex, 1);
+        if (removedItem) {
+          removedHistory.push({ raw: removedItem.raw, index: winningIndex });
+          updateUndoRemoveUI();
+        }
         itemsInput.value = items.map(it => it.raw).join('\n');
         parseItemsFromInput();
         drawWheel();
@@ -460,10 +480,27 @@
 
   itemsInput.addEventListener('input', refresh);
   weightEnabledToggle.addEventListener('change', refresh);
+  removeWinnerToggle.addEventListener('change', updateUndoRemoveUI);
+
+  if (undoRemoveBtn) {
+    undoRemoveBtn.addEventListener('click', () => {
+      if (isSpinning || removedHistory.length === 0) return;
+      const lastRemoved = removedHistory.pop();
+      const lines = itemsInput.value.split('\n').map(l => l.trim()).filter(Boolean);
+      const insertIndex = Math.min(Math.max(0, lastRemoved.index), lines.length);
+      lines.splice(insertIndex, 0, lastRemoved.raw);
+      itemsInput.value = lines.join('\n');
+      updateUndoRemoveUI();
+      refresh();
+      showToast(`「${lastRemoved.raw}」を元に戻しました`);
+    });
+  }
 
   clearBtn.addEventListener('click', () => {
     if (isSpinning) return;
     itemsInput.value = '';
+    removedHistory = [];
+    updateUndoRemoveUI();
     hideResult();
     refresh();
     itemsInput.focus();
@@ -474,6 +511,7 @@
   shuffleBtn.addEventListener('click', () => {
     if (isSpinning) return;
     const lines = itemsInput.value.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) return;
     for (let i = lines.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [lines[i], lines[j]] = [lines[j], lines[i]];
@@ -484,10 +522,10 @@
 
   copyUrlBtn.addEventListener('click', () => {
     const encoded = btoa(unescape(encodeURIComponent(itemsInput.value)));
-    const accent = SWT.theme.getAccentColor();
+    const accent = window.SWT?.theme ? SWT.theme.getAccentColor() : '';
     const w = weightEnabledToggle.checked ? '1' : '0';
-    const sound = SWT.sound.isEnabled() ? '1' : '0';
-    const transparent = SWT.theme.isTransparent() ? '&transparent=1' : '';
+    const sound = window.SWT?.sound?.isEnabled() ? '1' : '0';
+    const transparent = window.SWT?.theme?.isTransparent() ? '&transparent=1' : '';
     const url = `${window.location.origin}${window.location.pathname}?items=${encodeURIComponent(encoded)}&accent=${encodeURIComponent(accent)}&w=${w}&sound=${sound}${transparent}`;
     copyText(url, '設定URLをクリップボードにコピーしました！');
   });
@@ -510,4 +548,5 @@
   loadFromUrl();
   refresh();
   renderHistory();
+  updateUndoRemoveUI();
 })();

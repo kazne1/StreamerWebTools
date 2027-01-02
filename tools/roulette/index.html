@@ -75,10 +75,10 @@
     }
   </style>
 </head>
-<body class="flex flex-col items-center p-1.5 sm:p-2 pb-3 sm:pb-4 lg:pb-2 gap-1.5 sm:gap-2 h-[100dvh] lg:h-auto overflow-hidden lg:overflow-visible">
+<body class="flex flex-col items-center p-2 sm:p-3 gap-2 sm:gap-3 h-[100dvh] overflow-hidden">
 
-  <!-- 最上部：タイトル欄（ホーム戻るボタン + ロゴ + 操作ボタン群） -->
-  <header class="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-2 w-full max-w-6xl relative z-20 shrink-0">
+  <!-- 最上部：タイトル欄（常に固定・スクロール対象外） -->
+  <header class="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-2 w-full max-w-[1400px] relative z-20 shrink-0">
     <div class="flex items-center gap-2 shrink-0">
       <a href="../../index.html" title="メニューページに戻る" class="flex items-center justify-center w-8 h-8 rounded-lg border border-slate-500/30 bg-slate-500/15 hover:bg-slate-500/25 transition-colors shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,45 +103,36 @@
   <!-- モバイル・OBS用パネル背景オーバーレイ -->
   <div id="panelBackdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-30 lg:hidden"></div>
 
-  <div class="w-full max-w-6xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-2 lg:gap-12 flex-1">
+  <!-- メイン領域（Headerを除いた残り高さにピッタリフィット） -->
+  <div class="w-full max-w-[1400px] flex flex-col lg:flex-row items-center lg:items-stretch justify-center gap-2 lg:gap-8 flex-1 min-h-0">
 
-    <!-- 左側：ルーレット表示エリア -->
-    <!-- 左側：ルーレット表示エリア -->
-    <main class="flex flex-col items-center justify-center w-full lg:w-[480px] flex-1 lg:flex-none min-h-0 shrink-0 gap-2 sm:gap-3 lg:gap-0">
-      <!-- 小さい画面：上限(460px)を撤廃し、ヘッダー＋ボタン分を除いた領域いっぱいにフィット -->
-      <div class="relative w-[min(90vw,calc(100dvh-156px))] h-[min(90vw,calc(100dvh-156px))] lg:w-[460px] lg:h-[460px] flex items-center justify-center shrink-0">
+    <!-- 左側：ルーレット表示エリア（大小ともに上限なしで画面いっぱいにフィット） -->
+    <main class="flex flex-col items-center justify-center w-full lg:w-auto lg:flex-1 flex-1 min-h-0 gap-2 sm:gap-3">
+      <!-- ルーレット本体 -->
+      <div class="relative w-[min(90vw,calc(100dvh-150px))] h-[min(90vw,calc(100dvh-150px))] lg:w-[min(calc(100vw-440px),calc(100dvh-150px))] lg:h-[min(calc(100vw-440px),calc(100dvh-150px))] flex items-center justify-center shrink-0">
         <!-- 針（ポインター） -->
         <div id="pointer" class="pointer"></div>
         <!-- ルーレット本体 -->
         <canvas id="rouletteCanvas" width="600" height="600" class="w-full h-full rounded-full"></canvas>
 
-        <!-- 結果表示バナー（OBS・スマホ時：ルーレット中央オーバーレイ） -->
-        <div id="resultDisplay" class="invisible opacity-0 absolute inset-0 lg:static m-auto lg:m-0 glass-panel accent-border rounded-2xl px-6 py-4 text-center w-[86%] max-w-[340px] h-fit lg:hidden flex flex-col items-center justify-center z-20 pointer-events-none">
-          <span class="block text-[11px] font-bold tracking-[0.2em] accent-text uppercase">RESULT</span>
-          <span id="resultText" class="block text-2xl sm:text-3xl font-black mt-0.5 truncate max-w-full">-</span>
-          <span id="resultProb" class="inline-block text-xs font-semibold bg-slate-500/20 px-2.5 py-0.5 rounded-full mt-1.5">確率: -%</span>
+        <!-- 結果表示バナー（大小共通：ルーレット中央オーバーレイ・最大幅はルーレット幅と同じ） -->
+        <div id="resultDisplay" class="invisible opacity-0 absolute inset-0 m-auto glass-panel accent-border rounded-2xl px-6 py-4 text-center w-[90%] max-w-full h-fit flex flex-col items-center justify-center z-20 pointer-events-none">
+          <span class="block text-[11px] sm:text-xs font-bold tracking-[0.2em] accent-text uppercase">RESULT</span>
+          <span id="resultText" class="block text-2xl sm:text-3xl lg:text-4xl font-black mt-0.5 truncate max-w-full">-</span>
+          <span id="resultProb" class="inline-block text-xs sm:text-sm font-semibold bg-slate-500/20 px-2.5 py-0.5 rounded-full mt-1.5">確率: -%</span>
         </div>
       </div>
 
-      <!-- スタートボタン（小さい画面では画面サイズに比例して伸縮） -->
-      <div class="mt-0 lg:mt-5 w-full flex items-center justify-center shrink-0">
-        <button id="spinBtn" class="btn-accent text-white font-extrabold tracking-widest rounded-full transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:transform-none text-[clamp(0.95rem,3.5vw,1.35rem)] lg:text-xl px-[clamp(2rem,12vw,3.5rem)] py-[clamp(0.5rem,1.6vh,0.75rem)] lg:px-14 lg:py-3">
+      <!-- スタートボタン（画面サイズに比例して伸縮） -->
+      <div class="w-full flex items-center justify-center shrink-0">
+        <button id="spinBtn" class="btn-accent text-white font-extrabold tracking-widest rounded-full transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:transform-none text-[clamp(0.95rem,3.5vw,1.25rem)] lg:text-xl px-[clamp(2rem,12vw,3.5rem)] py-[clamp(0.45rem,1.4vh,0.7rem)] lg:px-14 lg:py-2.5">
           START
         </button>
       </div>
-
-      <!-- PC表示専用：ルーレット下の結果表示領域 -->
-      <div class="hidden lg:flex mt-4 h-[116px] items-end justify-center w-full shrink-0">
-        <div id="resultDisplayDesktop" class="invisible opacity-0 glass-panel accent-border rounded-2xl px-8 py-3.5 text-center w-full max-w-[460px] h-[116px] flex flex-col items-center justify-center">
-          <span class="block text-xs font-bold tracking-[0.2em] accent-text uppercase">RESULT</span>
-          <span id="resultTextDesktop" class="block text-2xl sm:text-3xl font-black mt-0.5 truncate max-w-full">-</span>
-          <span id="resultProbDesktop" class="inline-block text-xs font-semibold bg-slate-500/20 px-2.5 py-0.5 rounded-full mt-1.5">確率: -%</span>
-        </div>
-      </div>
     </main>
 
-    <!-- 右側：設定・履歴パネル（PCは常時表示、OBS・スマホはモーダル表示） -->
-    <aside id="controlPanel" class="hidden lg:flex fixed lg:static inset-x-3 top-16 bottom-3 lg:inset-auto z-40 lg:z-auto mx-auto lg:mx-0 glass-panel rounded-2xl p-4 sm:p-5 w-auto max-w-md lg:w-[370px] lg:h-[660px] shrink-0 shadow-2xl flex-col overflow-hidden">
+    <!-- 右側：設定・履歴パネル（PCは画面高さにピッタリフィット、下端の余白はルーレット側と一致） -->
+    <aside id="controlPanel" class="hidden lg:flex fixed lg:static inset-x-3 top-14 bottom-3 lg:inset-auto z-40 lg:z-auto mx-auto lg:mx-0 glass-panel rounded-2xl p-4 w-auto max-w-md lg:w-[370px] lg:h-full shrink-0 shadow-2xl flex-col overflow-hidden">
 
       <!-- モバイル・OBS用 閉じるヘッダー -->
       <div class="flex lg:hidden items-center justify-between mb-2.5 pb-2 border-b border-slate-500/20 shrink-0">
@@ -153,8 +144,8 @@
         </button>
       </div>
 
-      <!-- タブメニュー -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 mb-3 rounded-xl bg-slate-500/10 border border-slate-500/20 shrink-0" role="tablist">
+      <!-- タブメニュー（固定） -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 mb-2.5 rounded-xl bg-slate-500/10 border border-slate-500/20 shrink-0" role="tablist">
         <button id="tabSettingsBtn" type="button" role="tab" aria-selected="true" class="tab-btn active flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
@@ -171,60 +162,65 @@
       </div>
 
       <!-- タブ1：ルーレット設定 -->
-      <div id="tabSettingsPanel" class="flex-1 flex flex-col min-h-0">
-        <!-- ヘッダー情報行 -->
-        <div class="flex items-center justify-between mb-2 h-6 shrink-0">
-          <span class="text-xs font-bold opacity-85">項目・動作設定</span>
-          <span id="totalWeightBadge" class="accent-badge text-xs font-semibold px-2.5 py-0.5 rounded-full">
-            合計重み: 10
-          </span>
+      <div id="tabSettingsPanel" class="flex-1 flex flex-col min-h-0 gap-2 overflow-y-auto">
+
+        <!-- 操作ボタン群（上段：並び替え / 設定URLコピー） -->
+        <div class="grid grid-cols-2 gap-2 shrink-0">
+          <button id="shuffleBtn" type="button" class="bg-slate-500/15 hover:bg-slate-500/25 border border-slate-500/25 text-xs font-semibold py-1.5 px-3 rounded-xl transition-colors cursor-pointer">
+            並び替え
+          </button>
+          <button id="copyUrlBtn" type="button" class="bg-slate-500/15 hover:bg-slate-500/25 border border-slate-500/25 text-xs font-semibold py-1.5 px-3 rounded-xl transition-colors cursor-pointer">
+            設定URLコピー
+          </button>
         </div>
 
-        <!-- 項目リスト入力 -->
-        <div class="mb-3 flex-1 flex flex-col min-h-0">
-          <div class="flex items-center justify-between gap-2 mb-2 p-1.5 px-2.5 rounded-xl bg-slate-500/10 border border-slate-500/20 shrink-0">
+        <!-- 当たった項目を除外する（左チェックボックスに統一・並び替え/URLコピーの次に配置） -->
+        <div class="flex items-center gap-2 p-1.5 px-2.5 rounded-xl bg-slate-500/10 border border-slate-500/20 shrink-0">
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold select-none">
+            <input type="checkbox" id="removeWinnerToggle" class="w-4 h-4 accent-sky-400 cursor-pointer rounded">
+            <span>当たった項目を除外する</span>
+          </label>
+        </div>
+
+        <!-- 項目リスト領域 -->
+        <div class="flex-1 flex flex-col min-h-[180px] gap-1.5">
+          <div class="flex items-center justify-between gap-2 p-1.5 px-2.5 rounded-xl bg-slate-500/10 border border-slate-500/20 shrink-0">
             <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold select-none">
-              <input type="checkbox" id="weightEnabledToggle" checked class="w-4 h-4 accent-sky-400 cursor-pointer rounded">
+              <input type="checkbox" id="weightEnabledToggle" class="w-4 h-4 accent-sky-400 cursor-pointer rounded">
               <span>重み付けを有効にする</span>
             </label>
-            <button id="clearBtn" type="button" class="text-xs font-semibold text-rose-400 hover:text-white bg-rose-500/15 hover:bg-rose-500/40 border border-rose-500/30 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+            <span id="totalWeightBadge" class="hidden accent-badge text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0">
+              合計重み: 10
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between h-5 shrink-0">
+            <label id="itemsLabel" for="itemsInput" class="text-xs font-semibold opacity-85 truncate">
+              項目リスト（1行に1項目）
+            </label>
+            <span id="itemCount" class="text-xs opacity-70 shrink-0 ml-2">6件</span>
+          </div>
+
+          <!-- 左寄せ：元に戻す（除外トグル有効時のみ表示） / 右寄せ：クリア -->
+          <div class="flex items-center justify-between shrink-0">
+            <button id="undoRemoveBtn" type="button" class="hidden text-xs font-semibold bg-slate-500/15 hover:bg-slate-500/25 border border-slate-500/25 px-2.5 py-0.5 rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+              元に戻す
+            </button>
+            <button id="clearBtn" type="button" class="ml-auto text-xs font-semibold text-rose-400 hover:text-white bg-rose-500/15 hover:bg-rose-500/40 border border-rose-500/30 px-2.5 py-0.5 rounded-lg transition-colors cursor-pointer">
               クリア
             </button>
           </div>
 
-          <div class="flex items-center justify-between mb-1 h-5 shrink-0">
-            <label id="itemsLabel" for="itemsInput" class="text-xs font-semibold opacity-85 truncate">
-              項目リスト（<code class="accent-text bg-slate-500/15 px-1 rounded">項目名:数値</code> で重み付け）
-            </label>
-            <span id="itemCount" class="text-xs opacity-70 shrink-0 ml-2">6件</span>
-          </div>
-          <textarea id="itemsInput" placeholder="例:&#10;ラーメン:3&#10;寿司:1" class="w-full flex-1 min-h-[120px] bg-slate-500/10 border border-slate-500/25 rounded-xl p-3 text-sm leading-relaxed focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors resize-none">ラーメン:3
+          <textarea id="itemsInput" placeholder="例:&#10;ラーメン:3&#10;寿司:1" class="w-full flex-1 min-h-[100px] bg-slate-500/10 border border-slate-500/25 rounded-xl p-3 text-sm leading-relaxed focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors resize-none">ラーメン:3
 寿司:1
 焼肉:2
 カレー:2
 パスタ:1
 ハンバーグ:1</textarea>
-          <p id="weightHint" class="text-[11px] opacity-70 mt-1 h-4 shrink-0">
+
+          <p id="weightHint" class="hidden text-[11px] opacity-70 shrink-0">
             ※数値を省略した場合は重み「1」として扱われます。
           </p>
-        </div>
-
-        <!-- 固有オプション -->
-        <div class="space-y-1.5 mb-3 shrink-0">
-          <label class="flex items-center justify-between cursor-pointer py-2 px-2.5 rounded-xl bg-slate-500/10 border border-slate-500/20 hover:bg-slate-500/20 transition-colors">
-            <span class="text-sm">当たった項目を除外する</span>
-            <input type="checkbox" id="removeWinnerToggle" class="w-4 h-4 accent-sky-400 cursor-pointer rounded">
-          </label>
-        </div>
-
-        <!-- アクションボタン -->
-        <div class="grid grid-cols-2 gap-2.5 shrink-0">
-          <button id="shuffleBtn" type="button" class="bg-slate-500/15 hover:bg-slate-500/25 border border-slate-500/25 text-sm font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer">
-            並び替え
-          </button>
-          <button id="copyUrlBtn" type="button" class="bg-slate-500/15 hover:bg-slate-500/25 border border-slate-500/25 text-sm font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer">
-            設定URLコピー
-          </button>
         </div>
       </div>
 
@@ -249,22 +245,20 @@
 
         <!-- 履歴アクションボタン -->
         <div class="grid grid-cols-2 gap-2.5 mt-3 shrink-0">
-          <button id="copyHistoryBtn" type="button" class="bg-slate-500/15 hover:bg-slate-500/25 border border-slate-500/25 text-sm font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+          <button id="copyHistoryBtn" type="button" class="bg-slate-500/15 hover:bg-slate-500/25 border border-slate-500/25 text-xs font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
             履歴コピー
           </button>
-          <button id="clearHistoryBtn" type="button" class="bg-rose-500/15 hover:bg-rose-500/35 border border-rose-500/30 text-rose-400 hover:text-white text-sm font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+          <button id="clearHistoryBtn" type="button" class="bg-rose-500/15 hover:bg-rose-500/35 border border-rose-500/30 text-rose-400 hover:text-white text-xs font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
             履歴クリア
           </button>
         </div>
       </div>
-
-      <!-- トースト通知 -->
-      <div class="mt-2 h-6 flex items-center justify-center shrink-0">
-        <div id="toast" class="hidden w-full text-center text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 py-0.5 px-3 rounded-lg">
-          設定URLをクリップボードにコピーしました！
-        </div>
-      </div>
     </aside>
+  </div>
+
+  <!-- トースト通知（パネル外・画面右下にフロート表示してパネル内部の余白を除去） -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 text-xs font-semibold text-white bg-emerald-500/95 px-4 py-2.5 rounded-xl shadow-lg pointer-events-none">
+    設定URLをクリップボードにコピーしました！
   </div>
 
   <!-- 共通スクリプト（SE・花火演出・ヘッダー共通機能） -->
